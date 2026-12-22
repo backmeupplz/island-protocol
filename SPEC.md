@@ -650,9 +650,12 @@ the island, from the hub or from a machine taking part in direct links: an
   peer of an interface, so the hub forwards to one exit: its own when it
   offers one, otherwise the first machine in the operator's list. That one
   carries `through_hub`; any other is reached only over a direct link. At the
-  hub, the exit's peer is allowed every address but the island's subnet, so an
-  exit cannot speak for a member. The hub sends an exit only what a member
-  sent; its own traffic, and the machines', never leaves that way.
+  hub, the exit's peer is allowed the internet's addresses and, of the private
+  ones, its resolver's alone, never one of the island's, and the hub lets in
+  from beyond the island only answers to what a member sent, so an exit speaks
+  neither for a member nor for the hub's own network. The hub sends an exit
+  only what a member sent; its own traffic, and the machines', never leaves
+  that way.
 - **Keys.** Each hop keeps the keys of its link: member to hub and member to
   machine their ML-KEM pair keys, hub to machine the pre-shared key written on
   both. The exit, and the hub when it forwards, see the traffic as any router
@@ -661,14 +664,15 @@ the island, from the hub or from a machine taking part in direct links: an
   exactly one peer, the one that carries the exit its owner chose, and refuses
   it for every other peer and whenever no exit is chosen.
 - **What stays outside the tunnel** while an exit is on: the encrypted packets
-  of WireGuard itself and the edge's public address, which `Rejoin` needs when
-  no link works. A choice on the device, **local network access**, also leaves
-  the private ranges (RFC 1918, and `fc00::/7` for IPv6), the link-local ones
-  and multicast outside, so printers and screens still answer. It never leaves
-  out a public range, whatever the network the device is on calls local, so a
-  hostile network cannot draw traffic out of the tunnel by handing out public
-  addresses. The island's own subnet stays inside, and so does the exit's
-  resolver.
+  of WireGuard itself and what `Rejoin` needs when no link works, the edge's
+  enrolment port, or, where a platform cannot tell ports apart, one public
+  address of the edge for each IP version. A choice on the device, **local
+  network access**, also leaves the private ranges (RFC 1918, and `fc00::/7`
+  for IPv6), the link-local ones and multicast outside, so printers and
+  screens still answer. It never leaves out a public range, whatever the
+  network the device is on calls local, so a hostile network cannot draw
+  traffic out of the tunnel by handing out public addresses. The island's own
+  subnet stays inside, and so does the exit's resolver.
 - **IPv6.** The island carries IPv4 only, so while an exit is on the device
   drops its other IPv6 traffic rather than send it around the exit.
 - **Names** go to the exit's resolver when it names one, otherwise to the
@@ -681,9 +685,8 @@ the island, from the hub or from a machine taking part in direct links: an
   and when the hub's directory no longer lists it. The device never falls back
   to its network, nor to another exit, and says plainly why there is no
   internet.
-- **The choice** is kept on the device with what it needs to hold it (the
-  exit's address, name and resolver) and is reported to nobody. Turning island
-  off ends it with everything else.
+- **The choice** is kept on the device and is reported to nobody. Turning
+  island off ends it with everything else.
 
 ## SSH by identity
 
