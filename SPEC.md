@@ -746,9 +746,11 @@ them.
 A member or machine that serves HTTPS on the island can hold a certificate
 every browser and app already trusts, for a name under the island's domain.
 It is opt-in: the domain has to be a real one whose public DNS the hub may
-write to, and a hub not set up for it refuses `Hub.CertifyName`. Island
-certifies the name and nothing more; the server that ends TLS is the
-deployment's own.
+write to, and a hub not set up for it refuses `Hub.CertifyName`. A
+certificate for `<name>.<domain>` is as good for a public host of that name,
+so the domain is best one, or a subdomain, that holds nothing but the
+island's names. Island certifies the name and nothing more; the server that
+ends TLS is the deployment's own.
 
 - **Who asks, and for what.** `Hub.CertifyName` takes a certificate request
   for a key the caller made itself, so the private key never leaves the
@@ -767,7 +769,9 @@ deployment's own.
   service's name follows its address: when the member serving it leaves the
   island, the service leaves the configuration with it, or the next device
   given that address holds its name. There is no certificate for a wildcard,
-  nor for a name the hub does not bind.
+  nor for a name the hub does not bind. Without lockdown the members are
+  whoever the edge says, so then the hub certifies names only for the
+  machines its own configuration declares.
 - **One form of request.** A PKCS #10 request, DER, for one name and nothing
   else: version 0, an empty subject, the public key, and as its only
   attribute the extension request, holding only a `subjectAltName`, not
@@ -788,9 +792,10 @@ deployment's own.
   so that access covers nothing else.
 - **Few orders.** The hub serves one request per caller at once and refuses
   a second meanwhile, and orders at most five certificates for a name in an
-  hour. For a name it has certified it keeps the certificate, and answers
-  the same key with it while more than a third of its lifetime is left, so a
-  caller that lost the answer spends no order.
+  hour. An order it has begun it finishes, also when the caller is gone. For
+  a name it has certified it keeps the certificate, and answers the same key
+  with it while more than a third of its lifetime is left, so a caller that
+  lost the answer spends no second order.
 - **Renewal.** The caller asks again once a third of the lifetime is left,
   with the same key or a new one.
 - **No revocation.** A caller that loses a name, by a removal, a renaming or
@@ -816,8 +821,9 @@ Hostile here: a compromised member or machine, and the edge.
    a certificate issued elsewhere, as for any public name, but would still
    need the name's island address to use it.
 
-What it can do: use up the authority's limits for its own names. The hub's
-own limits on orders keep it from using up those the names share.
+What it can do: use up the authority's limits for its own names, and, with
+many names of its own, part of those all the island's names share, as far as
+five orders an hour for each go.
 
 ## Against the edge
 
