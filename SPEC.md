@@ -252,8 +252,8 @@ No traffic but the coordinator's messages ever reaches the edge.
   the hub's endpoint from that signed directory alone; neither enrolment nor
   the edge tells them where the hub is. The edge can withhold the directory,
   which costs availability, but cannot point a device anywhere else.
-- No member routes its internet traffic through the island. Only island
-  addresses travel inside it.
+- Only island addresses travel inside the island, and no member routes its
+  internet traffic through it, unless its owner chose an exit (below).
 
 ## The contract
 
@@ -624,6 +624,67 @@ firewall in the operator's hands could see. The hub's agent, given the same
 names and addresses, signs into a limited member's directory only the
 services that name it, so its app lists none it cannot open.
 
+## Exits
+
+A member's owner can choose to send the device's internet traffic out through
+the island, from the hub or from a machine taking part in direct links: an
+**exit**. No device uses one until its owner chooses it on that device.
+
+- **Offering.** The operator names the island's exits in the hub's
+  configuration, and the hub signs each one's island address, name and,
+  optionally, a resolver into the directory it serves itself (`Exit`), beside
+  the services, never into the one the edge relays. Only the hub and the
+  machines it declares can be exits. The edge never is: a member ignores an
+  exit at the edge's address.
+- **Who may use one.** Every member that is not limited. A limited member is
+  told only of the exits that name it, and the hub forwards it to no other
+  exit.
+- **What an exit does.** It forwards IPv4 from members' addresses and
+  masquerades it as its own. It opens the internet, not the network it stands
+  on: a packet for a private (RFC 1918), shared (100.64.0.0/10) or link-local
+  address is dropped, unless it is for the resolver the exit names.
+- **The path** is the one the exit's island address takes. While the member
+  holds a fresh direct handshake with the exit, the exit's peer carries the
+  internet beside its `/32`; otherwise the hub's peer does, and the hub
+  forwards to the exit. Both move together. WireGuard gives a prefix to one
+  peer of an interface, so the hub forwards to one exit: its own when it
+  offers one, otherwise the first machine in the operator's list. That one
+  carries `through_hub`; any other is reached only over a direct link. At the
+  hub, the exit's peer is allowed every address but the island's subnet, so an
+  exit cannot speak for a member. The hub sends an exit only what a member
+  sent; its own traffic, and the machines', never leaves that way.
+- **Keys.** Each hop keeps the keys of its link: member to hub and member to
+  machine their ML-KEM pair keys, hub to machine the pre-shared key written on
+  both. The exit, and the hub when it forwards, see the traffic as any router
+  on its way does.
+- **One default route.** A member gives a route wider than the island's to
+  exactly one peer, the one that carries the exit its owner chose, and refuses
+  it for every other peer and whenever no exit is chosen.
+- **What stays outside the tunnel** while an exit is on: the encrypted packets
+  of WireGuard itself and the edge's public address, which `Rejoin` needs when
+  no link works. A choice on the device, **local network access**, also leaves
+  the private ranges (RFC 1918, and `fc00::/7` for IPv6), the link-local ones
+  and multicast outside, so printers and screens still answer. It never leaves
+  out a public range, whatever the network the device is on calls local, so a
+  hostile network cannot draw traffic out of the tunnel by handing out public
+  addresses. The island's own subnet stays inside, and so does the exit's
+  resolver.
+- **IPv6.** The island carries IPv4 only, so while an exit is on the device
+  drops its other IPv6 traffic rather than send it around the exit.
+- **Names** go to the exit's resolver when it names one, otherwise to the
+  hub's, inside the tunnel, and never to the network's. The rule that hands
+  names back to the network when the hub goes silent does not apply while an
+  exit is on.
+- **When the exit cannot be reached** nothing goes out: no internet until the
+  exit is back or the owner turns it off. That holds when the exit does not
+  answer, when the hub does not forward to it and there is no direct link,
+  and when the hub's directory no longer lists it. The device never falls back
+  to its network, nor to another exit, and says plainly why there is no
+  internet.
+- **The choice** is kept on the device with what it needs to hold it (the
+  exit's address, name and resolver) and is reported to nobody. Turning island
+  off ends it with everything else.
+
 ## SSH by identity
 
 A device or machine logs in over SSH by its island identity, never by a key
@@ -762,7 +823,7 @@ hold whatever it does, and a change that weakens one is a defect:
    code, so an observer of that unpinned connection cannot enrol with it.
 5. It cannot carry members' traffic: a device's peer for the edge carries
    only the edge's own address, and the tunnel drops everything to it but the
-   gRPC port.
+   gRPC port. It is never an exit, and it does not learn which exits there are.
 6. It cannot keep a link down for more than a few minutes: re-pairing goes
    straight to the hub while their link works, and the hub keeps what it
    needs to recover on its own disk. The one exception is the hub's public
@@ -818,6 +879,7 @@ sequence too long to write out is given as a rule, `byte i = f(i) mod 256`.
 
 ## Not now
 
+- IPv6 through an exit, and a member's own device as an exit.
 - Reaching the hub's neighbours from outside without the hub. A fixed machine
   behind the hub's router has no address of its own on the internet, so
   devices away from home reach it through the hub (devices at home link to
