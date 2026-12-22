@@ -134,5 +134,14 @@
       "requestToken": "41cce86e7ddfda8770fcdc7553927b3172036b7b8a85fba9142873a8ae98e1b4",
       "text": "island:enrol?code=00112233445566778899aabbccddeeff0011223344556677&edge=203.0.113.10%3A7443&network=zltGngqLv2bPswvatkQA1-CG0VDTcz7yzrNKIAv2Mqs"
     }
+  },
+  "nameRequest": {
+    "about": "A Hub.CertifyName request, DER, in the one form the hub takes for the name, signed by an ECDSA P-256 key; the signature differs each time it is made. The refused requests are signed by the same key and hold more than the name: a subject, or a second name.",
+    "name": "notes.home.example",
+    "request": "MIHrMIGSAgEAMAAwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARg/tS6JVqdMclh63TGNW1owEm4kjth+mzmaWIuYPKftnkD/hAIuLyZpBrp6VYovGTy8bIMLX6fUXejwpTURiKZoDAwLgYJKoZIhvcNAQkOMSEwHzAdBgNVHREEFjAUghJub3Rlcy5ob21lLmV4YW1wbGUwCgYIKoZIzj0EAwIDSAAwRQIhAPfFcYNNA5ZsIu6vT7fWLLwWLBcCv6Xxo/srmfMO/aUgAiBrXNuWoMwkTj9HNgQv8QEuLMUvn2kTZr+BGbpSpPY8rw==",
+    "refused": {
+      "subject": "MIIBCDCBrwIBADAdMRswGQYDVQQDDBJub3Rlcy5ob21lLmV4YW1wbGUwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARg/tS6JVqdMclh63TGNW1owEm4kjth+mzmaWIuYPKftnkD/hAIuLyZpBrp6VYovGTy8bIMLX6fUXejwpTURiKZoDAwLgYJKoZIhvcNAQkOMSEwHzAdBgNVHREEFjAUghJub3Rlcy5ob21lLmV4YW1wbGUwCgYIKoZIzj0EAwIDSAAwRQIgDAC+i/V2vb0kV3xkO+RCfEyNOnwq2X2G7heL3WtqvWECIQDQgr+w/jj7/poIWE7zvd73jwoajzGWvBFpoaAKnpsU3A==",
+      "secondName": "MIH+MIGmAgEAMAAwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAARg/tS6JVqdMclh63TGNW1owEm4kjth+mzmaWIuYPKftnkD/hAIuLyZpBrp6VYovGTy8bIMLX6fUXejwpTURiKZoEQwQgYJKoZIhvcNAQkOMTUwMzAxBgNVHREEKjAoghJub3Rlcy5ob21lLmV4YW1wbGWCEmJvb2tzLmhvbWUuZXhhbXBsZTAKBggqhkjOPQQDAgNHADBEAiBZtnfJ447Qtw+0xGfSNZPc5CjOTN7SLeKRCRirNiF5BQIgK8e83py3G8wPE+Ro5LCNvxI2w8BciKpzixSKdkWe1bo="
+    }
   }
 }

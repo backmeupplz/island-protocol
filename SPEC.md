@@ -270,8 +270,9 @@ No traffic but the coordinator's messages ever reaches the edge.
 - **`Machine`**, served on a machine taking part in direct links (below), on
   its island address: members agree a pair key with it there.
 
-`Hub` also certifies SSH keys (`Certify`) and serves the revocation list
-(`Revoked`), below.
+`Hub` also certifies SSH keys (`Certify`), serves the revocation list
+(`Revoked`) and obtains TLS certificates for the island's names
+(`CertifyName`), all below.
 
 Every call to `Island` carries `island-call: <unix time>.<tag>`, an
 HMAC-SHA256 over `island/v1 call`, the method's path and the time, under a key
@@ -740,6 +741,84 @@ provider's VNC console for a rented machine and the physical console for
 the owner's own. They do not go through sshd, so no island state can lock
 them.
 
+## HTTPS by name
+
+A member or machine that serves HTTPS on the island can hold a certificate
+every browser and app already trusts, for a name under the island's domain.
+It is opt-in: the domain has to be a real one whose public DNS the hub may
+write to, and a hub not set up for it refuses `Hub.CertifyName`. Island
+certifies the name and nothing more; the server that ends TLS is the
+deployment's own.
+
+- **Who asks, and for what.** `Hub.CertifyName` takes a certificate request
+  for a key the caller made itself, so the private key never leaves the
+  caller and no two callers share one. The caller is known only by the
+  island address its tunnel authenticated, and the name has to be one the
+  hub binds to that address:
+  - `<name>.<domain>`, the caller's own name as `Hub.Certify` takes it: the
+    label of a member's roster name, or the name the hub's configuration
+    gives a machine;
+  - `<service>.<domain>` for each service the hub's configuration declares at
+    that address, the label of the service's name.
+
+  A name is bound to one address: a service's before a machine's, a
+  machine's before a member's, and of two services with one label the first
+  declared. So no roster name can take a service's or a machine's. A
+  service's name follows its address: when the member serving it leaves the
+  island, the service leaves the configuration with it, or the next device
+  given that address holds its name. There is no certificate for a wildcard,
+  nor for a name the hub does not bind.
+- **One form of request.** A PKCS #10 request, DER, for one name and nothing
+  else: version 0, an empty subject, the public key, and as its only
+  attribute the extension request, holding only a `subjectAltName`, not
+  critical, with one `dNSName`, in lower case. Common libraries make just
+  this when given a name alone (`vectors/vectors.json` holds one). The hub
+  builds the same bytes from the request's key and the name it binds, and
+  refuses a request whose signed part differs or whose signature is not that
+  key's, so the hub and the authority never read two different names in one
+  request.
+- **Only root speaks for an address.** Like a machine's SSH certificates, a
+  certificate for a name is issued only to a call from a source port below
+  1024, here for members too, since what serves the name is a server.
+- **The hub proves the name.** It orders the certificate from an ACME
+  authority and answers the DNS-01 challenge, a TXT record at
+  `_acme-challenge.<name>.<domain>`. It alone holds the access to the
+  domain's DNS and the ACME account, and the edge never carries the call. A
+  domain can delegate `_acme-challenge.<name>.<domain>` to a zone of its own,
+  so that access covers nothing else.
+- **Few orders.** The hub serves one request per caller at once and refuses
+  a second meanwhile, and orders at most five certificates for a name in an
+  hour. For a name it has certified it keeps the certificate, and answers
+  the same key with it while more than a third of its lifetime is left, so a
+  caller that lost the answer spends no order.
+- **Renewal.** The caller asks again once a third of the lifetime is left,
+  with the same key or a new one.
+- **No revocation.** A caller that loses a name, by a removal, a renaming or
+  a change to the services, gets no new certificate, and the one it holds
+  lapses. Meanwhile it is of no use on the island: the hub's resolver gives
+  the name to another address or to none, and WireGuard gives that address
+  to its holder alone.
+- **The names become public.** Every certificate a public authority issues is
+  in the Certificate Transparency logs for good, so these names are no
+  secret. Their addresses are not in it, and nothing on the island is
+  reachable for being named.
+
+### Against a certified name
+
+Hostile here: a compromised member or machine, and the edge.
+
+1. It gets no certificate for another's name: the hub checks the one name in
+   the request against the address the tunnel authenticated.
+2. It gets no access to the domain's DNS, nor to another's TLS key: the hub
+   holds the first and only its maker holds the second.
+3. The edge sees neither the request nor the certificate. It, or anyone else
+   with control of the domain's public DNS or a public authority, could have
+   a certificate issued elsewhere, as for any public name, but would still
+   need the name's island address to use it.
+
+What it can do: use up the authority's limits for its own names. The hub's
+own limits on orders keep it from using up those the names share.
+
 ## Against the edge
 
 The edge is usually a rented machine, so the island assumes it may be hostile. These
@@ -811,8 +890,9 @@ Settled trade-offs, so reviews do not reopen them:
 `vectors/vectors.json` holds inputs and the outputs they must give, for every
 derivation and encoding two parties compute separately: the link keys, the
 pair and identity proofs, enrolment's sealing, a call's tag, a rejoin's
-proof, the recovery phrase and its seeds, and a network descriptor with its
-digest, its request token and its invitation. Byte strings are base64 where
+proof, the recovery phrase and its seeds, a network descriptor with its
+digest, its request token and its invitation, and a certificate request for
+a name. Byte strings are base64 where
 the protocol carries them as base64 and lowercase hex otherwise; a byte
 sequence too long to write out is given as a rule, `byte i = f(i) mod 256`.
 

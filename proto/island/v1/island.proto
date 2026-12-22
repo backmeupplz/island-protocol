@@ -143,6 +143,14 @@ service Hub {
   // a holder that has since left the island or changed its name, for sshd's
   // RevokedKeys and ssh's RevokedHostKeys.
   rpc Revoked(RevokedRequest) returns (RevokedResponse);
+
+  // Has a public certificate authority certify one name under the island's
+  // domain, for a TLS key the caller generated itself. The caller is known only
+  // by the island address its tunnel authenticated, and the hub asks only for a
+  // name it binds to that address: the caller's own, or a service's there. The
+  // call lasts as long as the authority takes, up to minutes. A hub not set up
+  // for it refuses.
+  rpc CertifyName(CertifyNameRequest) returns (CertifyNameResponse);
 }
 
 enum CertificateKind {
@@ -177,6 +185,17 @@ message RevokedResponse {
   bytes krl = 1;
   string authority = 2;
   repeated string hosts = 3;
+}
+
+message CertifyNameRequest {
+  // A PKCS #10 certificate request, DER, signed by the key it carries, for
+  // one DNS name, `<name>.<domain>` in lower case, and nothing else.
+  bytes request = 1;
+}
+
+message CertifyNameResponse {
+  // The certificate and then its issuers up to, not including, the root, PEM.
+  string chain = 1;
 }
 
 // Served by a machine that takes part in direct links, on its island address
